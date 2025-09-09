@@ -1,0 +1,183 @@
+<!-- email_tool.html
+This HTML file is an interactive email template tool that provides guidance for writing professional emails and includes real-time tracking features for subject line character count, body word count, and sentence count. The tool features form fields for composing emails with a subject line input and body textarea, along with JavaScript that dynamically analyzes the email structure to identify greeting and closing sections while counting metrics to help users maintain concise, professional communication.
+
+Author  Andrew James Miller
+Email   andrewmiller.professional+git@gmail.com
+Website https://www.andrewjamesmiller.org/
+Version 1.0.0 of 2025-09-08
+
+This markup document is licensed under the MIT License, which permits use, modification, and distribution, subject to the terms detailed in the LICENSE file.
+See https://opensource.org/licenses/MIT for the full text of the MIT License.
+
+(c) Copyright 2025 Andrew J. Miller. All rights reserved.
+-->
+<!-- Currently does not support non-ASCII apostrophes. If you use them, that word will be counted as two words. -->
+<pre>
+### Key Steps for Designing Professional Email Templates:
+
+1. **Subject Line**: Keep it concise, specific, and action-oriented (e.g., "Follow-Up on Project Update").
+</pre>
+<p>
+  <label
+    >Subject Line:
+    <input
+      id="subject"
+      type="text"
+      size="60"
+      placeholder="Proposal to Hire Additional Programmer"
+  /></label>
+  <span id="count-subject">0</span> [50 chars]
+</p>
+<pre>
+2. **Greeting**: Use formal salutations like "Dear [Name]," or "Hello Team,".
+
+3. **Body Structure**:
+   - Introduction: State purpose in 1-2 sentences.
+   - Main Content: Use bullet points or numbered lists for clarity.
+   - Call to Action: End with clear next steps.
+</pre>
+<p>
+  <textarea
+    id="body"
+    rows="14"
+    cols="80"
+    placeholder="Dear Jackson,
+
+I am writing to discuss the current workload in our development team and propose hiring an additional programmer to meet project deadlines.
+
+Key reasons for this need:
+- Increased project volume has led to overtime and delays.
+- Current team of 2 programmers is stretched thin on multiple initiatives.
+- Hiring one more would improve efficiency and code quality.
+
+Please review this proposal and let me know your thoughts by end of week so we can proceed with recruitment if approved.
+
+Best regards,
+
+Andrew James Miller
+Senior Developer
+Pepperoni Systems
+Phone: (555) 123-4567"
+  ></textarea>
+</p>
+<p>
+  <span id="count-body-sentences">0</span> [6-10 sentences]
+  <span id="count-body-words">0</span> [less than 100 words]
+</p>
+<pre>
+4. **Closing**: Polite sign-off like "Best regards," followed by your name and contact info.
+
+5. **Signature**: Include full name, position, company, phone, and email.
+
+Adapt for routines: Create variants for meetings, updates, or requests. Use consistent branding (font, logo). Test for mobile readability.</pre
+>
+<script type="text/javascript">
+  document.querySelector("#subject").addEventListener(
+    "input",
+    (e) =>
+      // Update count with character amount.
+      (document.querySelector("#count-subject").textContent =
+        e.target.value.length),
+  );
+  document.querySelector("#body").addEventListener("input", (e) => {
+    // Get textarea value
+    let v = e.target.value,
+      // Split into lines
+      l = v.split(/\r?\n/),
+      // Array for key unit indices (up to 2)
+      k = [];
+    // Find first two lines ending with comma (key units)
+    for (let i = 0; i < l.length && k.length < 2; i++) {
+      let t = l[i].trim();
+      if (t && t.endsWith(",")) k.push(i);
+    }
+    // Word count function
+    let wc = (t) => t.match(/[\w']+/g)?.length ?? 0,
+      // Start and end indices for body
+      s = 0,
+      n = l.length;
+    // Handle greeting (first key unit)
+    if (k[0] !== void 0) {
+      let h = 0;
+      // Check if any line before first key has >=3 words
+      for (let i = 0; i < k[0]; i++)
+        if (wc(l[i].trim()) >= 3) {
+          h = 1;
+          break;
+        }
+      // If yes, end before key; else start after
+      h ? (n = k[0]) : (s = k[0] + 1);
+    }
+    // Handle closing (second key unit)
+    if (k[1] !== void 0 && n > k[1]) {
+      let h = 0;
+      // Check if any line before second key has >=3 words (from start)
+      for (let i = s; i < k[1]; i++)
+        if (wc(l[i].trim()) >= 3) {
+          h = 1;
+          break;
+        }
+      // If yes, end at second key
+      h && (n = k[1]);
+    }
+    // Extract body lines and join
+    let b = l.slice(s, n).join`\n`;
+    // Update count with body word count
+    document.querySelector("#count-body-words").textContent = wc(b.trim());
+  });
+  document.querySelector("#body").addEventListener("input", (e) => {
+    // Get textarea value
+    let v = e.target.value,
+      // Split into lines
+      l = v.split(/\r?\n/),
+      // Array for key unit indices (up to 2)
+      k = [];
+    // Find first two lines ending with comma (key units)
+    for (let i = 0; i < l.length && k.length < 2; i++) {
+      let t = l[i].trim();
+      if (t && t.endsWith(",")) k.push(i);
+    }
+    // Start and end indices for body
+    let s = 0,
+      n = l.length;
+    // Handle greeting (first key unit)
+    if (k[0] !== void 0) {
+      let h = 0;
+      // Check if any line before first key has >=3 words
+      for (let i = 0; i < k[0]; i++)
+        if (l[i].trim().split(/\s+/).length >= 3) {
+          h = 1;
+          break;
+        }
+      // If yes, end before key; else start after
+      h ? (n = k[0]) : (s = k[0] + 1);
+    }
+    // Handle closing (second key unit)
+    if (k[1] !== void 0 && n > k[1]) {
+      let h = 0;
+      // Check if any line before second key has >=3 words (from start)
+      for (let i = s; i < k[1]; i++)
+        if (l[i].trim().split(/\s+/).length >= 3) {
+          h = 1;
+          break;
+        }
+      // If yes, end at second key
+      h && (n = k[1]);
+    }
+    // Extract body lines and join
+    let b = l.slice(s, n).join`\n`;
+    // Update count with sentence count
+    document.querySelector("#count-body-sentences").textContent = b
+      // Replace colon before newline with period for sentence splitting
+      .replace(/:([ \t]*)(\r?\n)/g, ".$1$2")
+      // Trim body
+      .trim()
+      // Split into sentences by .!?
+      .split(/[.!?]+/)
+      // Filter sentences: trim and check >=3 words
+      .filter((t) => {
+        let u = t.trim();
+        return u && u.split(/\s+/).length >= 3;
+      }).length;
+  });
+</script>
